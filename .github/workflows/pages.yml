@@ -1,0 +1,685 @@
+name: Deploy web app
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Write site files
+        run: |
+          mkdir -p site/fonts tools
+          cat > 'site/index.html' <<'EOF'
+          <!doctype html>
+          <html lang="fa" dir="rtl">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+          <meta name="theme-color" content="#FF7A1A">
+          <meta name="apple-mobile-web-app-capable" content="yes">
+          <meta name="mobile-web-app-capable" content="yes">
+          <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+          <meta name="apple-mobile-web-app-title" content="یادآور">
+          <link rel="apple-touch-icon" href="icon-180.png">
+          <link rel="icon" href="icon-180.png">
+          <link rel="manifest" href="manifest.webmanifest">
+          <title>یادآور</title>
+          <style>
+          @font-face{font-family:Vazir;src:url(fonts/Vazirmatn-Regular.ttf);font-weight:400;font-display:swap}
+          @font-face{font-family:Vazir;src:url(fonts/Vazirmatn-Bold.ttf);font-weight:700;font-display:swap}
+          :root{--o:#FF7A1A;--od:#E8590C;--p:#FFB38A;--ps:#FFD9C2;--pl:#FFF1E8;--ink:#4A2B1A;--mut:#9A7B68}
+          *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+          html,body{margin:0;background:var(--pl);color:var(--ink);font-family:Vazir,system-ui,-apple-system,sans-serif;font-size:16px}
+          #app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--pl);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+          b{font-weight:700}
+          .hdr{background:linear-gradient(135deg,var(--o),var(--p));color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 22px) 24px 70px;border-radius:0 0 36px 36px}
+          .hdr img{width:84px;height:84px;border-radius:24px;background:#fff;padding:3px;display:block;margin:0 auto 8px}
+          .hdr h1{margin:0;font-size:30px}
+          .hdr p{margin:4px 0 0;opacity:.92;font-size:14px}
+          .bar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,var(--o),var(--p));color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px 16px;font-size:20px;font-weight:700;position:sticky;top:0;z-index:5}
+          .bk{font-size:26px;padding:0 12px;cursor:pointer}
+          .pad{padding:16px}
+          .card{background:#fff;border:1px solid var(--ps);border-radius:24px;padding:16px 18px}
+          .next{margin:-38px 20px 0;position:relative}
+          .next small{color:var(--mut);font-size:13px;display:block}
+          .next b{font-size:20px;display:block;margin-top:4px}
+          .next span{color:var(--od);font-weight:700;font-size:14px}
+          .btn{display:block;width:100%;border:2px solid var(--p);background:#fff;color:var(--od);border-radius:18px;font:inherit;font-weight:700;font-size:17px;padding:12px 16px;min-height:52px;cursor:pointer;text-align:center}
+          .btn.f{background:var(--o);border-color:var(--o);color:#fff}
+          .btn.big{min-height:64px;font-size:19px}
+          .btn.sm{min-height:44px;font-size:14px;padding:8px}
+          .mx{margin:12px 20px 0}
+          .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:22px 20px 0}
+          .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+          .sec{margin:24px 20px 8px;color:var(--mut);font-size:14px}
+          .list{padding:0 16px}
+          .row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--ps);border-radius:20px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+          .av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+          .mid{flex:1;min-width:0}
+          .mid b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .mid small{color:var(--mut);font-size:13px}
+          .badge{background:var(--pl);color:var(--od);font-weight:700;font-size:13px;border-radius:14px;padding:6px 12px;white-space:nowrap}
+          .badge.soon{background:var(--o);color:#fff}
+          input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--p);border-radius:14px;padding:12px 14px;outline:none}
+          textarea{resize:none}
+          label{display:block;color:var(--mut);font-size:13px;margin:16px 0 6px}
+          .d3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+          .d3 input{text-align:center}
+          .hint{color:var(--mut);font-size:12px;margin:6px 0 0}
+          .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+          .chip{border:2px solid var(--p);background:#fff;color:var(--od);border-radius:18px;padding:10px 2px;text-align:center;font-weight:700;font-size:12px;cursor:pointer}
+          .chip.on{background:var(--o);border-color:var(--o);color:#fff}
+          .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+          .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+          .mc{text-align:center;background:#fff;border:2px solid var(--p);border-radius:18px;padding:16px 6px;cursor:pointer}
+          .mc.e{background:var(--pl)}
+          .mc b{display:block;font-size:16px}
+          .mc small{font-size:12px;color:var(--od);font-weight:700}
+          .mc.e small{color:var(--mut)}
+          .dc{text-align:center;border-radius:28px;padding:22px 20px 18px}
+          .dc .big{width:84px;height:84px;border-radius:50%;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+          .dc h2{margin:12px 0 6px;font-size:24px}
+          .tag{display:inline-block;background:var(--pl);color:var(--od);font-weight:700;font-size:13px;border-radius:14px;padding:4px 14px;margin-bottom:6px}
+          .fld{background:var(--pl);border-radius:16px;padding:10px 14px;margin-top:8px;text-align:right}
+          .fld small{display:block;color:var(--mut);font-size:12px}
+          .fld b{font-size:16px;white-space:pre-wrap}
+          .wm{color:var(--p);font-weight:700;font-size:12px;margin-top:14px}
+          .empty{color:var(--mut);padding:20px 4px}
+          .toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:16px;font-size:14px;z-index:20;max-width:90%;text-align:center}
+          .splash{position:fixed;inset:0;background:var(--pl);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30}
+          .splash img{width:130px;height:130px}
+          .splash h1{color:var(--od);font-size:34px;margin:12px 0 28px}
+          .dots{display:flex;gap:16px}
+          .dots i{width:18px;height:18px;border-radius:50%;opacity:.3;animation:bl .9s infinite}
+          .dots i:nth-child(1){background:var(--o)}
+          .dots i:nth-child(2){background:var(--p);animation-delay:.3s}
+          .dots i:nth-child(3){background:#fff;border:2px solid var(--p);animation-delay:.6s}
+          @keyframes bl{0%,100%{opacity:.3;transform:scale(.8)}33%{opacity:1;transform:scale(1.35)}}
+          #print{display:none}
+          @page{size:A4;margin:14mm}
+          @media print{
+            html,body{background:#fff}
+            #app,.toast,.splash{display:none!important}
+            #print{display:block}
+            #print h2{color:var(--od);margin:0 0 4px}
+            #print p{color:#777;margin:0 0 12px;font-size:12px}
+            table{width:100%;border-collapse:collapse;font-size:13px}
+            th{background:var(--o);color:#fff;font-weight:700}
+            th,td{border:1px solid var(--ps);padding:6px 8px;text-align:right}
+            tbody tr:nth-child(even) td{background:var(--pl)}
+            thead{display:table-header-group}
+            tr{page-break-inside:avoid}
+          }
+          </style>
+          </head>
+          <body>
+          <div id="app"></div>
+          <div id="print"></div>
+          <input type="file" id="restoreFile" accept=".json,application/json,text/plain" style="display:none">
+          <script>
+          "use strict";
+          var KIND=["تولد","سالگرد","مناسبت خاص","سایر"], ICON=["🎂","💍","🎉","⭐"];
+          var COL=["#FF7A1A","#FF8FA3","#E8590C","#FFB38A"];
+          var SM=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+          var GM=["ژانویه","فوریه","مارس","آوریل","مه","ژوئن","ژوئیه","اوت","سپتامبر","اکتبر","نوامبر","دسامبر"];
+
+          /* ---------- digits ---------- */
+          function fa(s){return String(s).replace(/[0-9]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d]})}
+          function en(s){return String(s).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d)}).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).trim()}
+          function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+          /* ---------- Shamsi <-> Gregorian ---------- */
+          function toJ(gy,gm,gd){
+            var gdm=[0,31,59,90,120,151,181,212,243,273,304,334];
+            var gy2=gm>2?gy+1:gy;
+            var days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+gdm[gm-1];
+            var jy=-1595+33*Math.floor(days/12053); days%=12053;
+            jy+=4*Math.floor(days/1461); days%=1461;
+            if(days>365){jy+=Math.floor((days-1)/365); days=(days-1)%365;}
+            var jm,jd;
+            if(days<186){jm=1+Math.floor(days/31); jd=1+days%31;}
+            else{jm=7+Math.floor((days-186)/30); jd=1+(days-186)%30;}
+            return [jy,jm,jd];
+          }
+          function toG(jy0,jm,jd){
+            var jy=jy0+1595;
+            var days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);
+            var gy=400*Math.floor(days/146097); days%=146097;
+            if(days>36524){days--; gy+=100*Math.floor(days/36524); days%=36524; if(days>=365)days++;}
+            gy+=4*Math.floor(days/1461); days%=1461;
+            if(days>365){gy+=Math.floor((days-1)/365); days=(days-1)%365;}
+            var gd=days+1;
+            var leap=(gy%4==0&&gy%100!=0)||gy%400==0;
+            var sal=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+            var gm=0; while(gm<13&&gd>sal[gm]){gd-=sal[gm];gm++;}
+            return [gy,gm,gd];
+          }
+          function isJLeap(y){var g=toG(y,12,30),j=toJ(g[0],g[1],g[2]);return j[0]==y&&j[1]==12&&j[2]==30}
+          function jLen(y,m){return m<=6?31:m<=11?30:(isJLeap(y)?30:29)}
+          function gLen(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+          function jMax(m){return m<=6?31:30}
+          function gMax(m){return gLen(2024,m)}
+
+          /* ---------- entries ---------- */
+          function hasS(e){return e.sd>0&&e.sm>0}
+          function hasG(e){return e.gd>0&&e.gm>0}
+          function name(e){var n=(e.first+" "+e.last).trim();return n||KIND[e.kind]}
+          function prim(e){return (e.primary==1&&hasS(e))?1:hasG(e)?2:hasS(e)?1:0}
+          function cmp(a,b){return a[0]-b[0]||a[1]-b[1]||a[2]-b[2]}
+          function today(){var d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()]}
+          function dn(a){return Math.round(Date.UTC(a[0],a[1]-1,a[2])/864e5)}
+          function daysUntil(n,t){return dn(n)-dn(t)}
+          function nextDate(e,t){
+            var p=prim(e);
+            if(p==1){var jt=toJ(t[0],t[1],t[2]);
+              for(var jy=jt[0];jy<=jt[0]+1;jy++){var d=Math.min(e.sd,jLen(jy,e.sm));var c=toG(jy,e.sm,d);if(cmp(c,t)>=0)return c;}
+              return null;}
+            if(p==2){
+              for(var y=t[0];y<=t[0]+1;y++){var d2=Math.min(e.gd,gLen(y,e.gm));var c2=[y,e.gm,d2];if(cmp(c2,t)>=0)return c2;}
+              return null;}
+            return null;
+          }
+          function turning(e,n){
+            if(prim(e)==1){return e.sy>0?toJ(n[0],n[1],n[2])[0]-e.sy:null}
+            return e.gy>0?n[0]-e.gy:null;
+          }
+          function shamsiKey(e,t){
+            if(prim(e)==1)return e.sm*100+e.sd;
+            var n=nextDate(e,t); if(!n)return 9999;
+            var j=toJ(n[0],n[1],n[2]); return j[1]*100+j[2];
+          }
+          function monthOf(e,t,shamsi){
+            var n=nextDate(e,t); if(!n)return null;
+            return shamsi?toJ(n[0],n[1],n[2])[1]:n[1];
+          }
+          function sText(e){return hasS(e)?fa(e.sd+" "+SM[e.sm-1]+(e.sy>0?" "+e.sy:"")):null}
+          function gText(e){return hasG(e)?fa(e.gd+" "+GM[e.gm-1]+(e.gy>0?" "+e.gy:"")):null}
+          function mainText(e){return prim(e)==1?sText(e):gText(e)}
+          function longDate(a,shamsi){
+            if(shamsi){var j=toJ(a[0],a[1],a[2]);return fa(j[2]+" "+SM[j[1]-1]+" "+j[0])}
+            return fa(a[2]+" "+GM[a[1]-1]+" "+a[0]);
+          }
+          function whenText(d){return d==0?"امروز":d==1?"فردا":fa(d)+" روز دیگر"}
+          function sortByNext(list,t){
+            return list.slice().sort(function(a,b){
+              var na=nextDate(a,t),nb=nextDate(b,t);
+              return (na?daysUntil(na,t):1e9)-(nb?daysUntil(nb,t):1e9);
+            });
+          }
+          function sortByShamsi(list,t){
+            return list.slice().sort(function(a,b){
+              return (shamsiKey(a,t)-shamsiKey(b,t))||name(a).localeCompare(name(b),"fa");
+            });
+          }
+
+          /* ---------- storage ---------- */
+          function norm(o){
+            var sd=+o.sd||0,sm=+o.sm||0,gd=+o.gd||0,gm=+o.gm||0;
+            if(sd<1||sd>31||sm<1||sm>12){sd=0;sm=0}
+            if(gd<1||gd>31||gm<1||gm>12){gd=0;gm=0}
+            return {id:+o.id||Date.now(),kind:Math.min(3,Math.max(0,+o.kind||0)),first:String(o.first||""),last:String(o.last||""),
+              sd:sd,sm:sm,sy:+o.sy||0,gd:gd,gm:gm,gy:+o.gy||0,primary:+o.primary||1,notes:String(o.notes||""),remind:o.remind!==false};
+          }
+          function load(){try{return JSON.parse(localStorage.getItem("yadavar.entries")||"[]").map(norm)}catch(x){return []}}
+          var E=load();
+          function save(){try{localStorage.setItem("yadavar.entries",JSON.stringify(E))}catch(x){toast("ذخیره انجام نشد")}}
+          function get(id){for(var i=0;i<E.length;i++)if(E[i].id==id)return E[i];return null}
+
+          /* ---------- ui helpers ---------- */
+          function $(id){return document.getElementById(id)}
+          function toast(m){
+            var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);
+            setTimeout(function(){t.remove()},2200);
+          }
+          function bar(title){return '<div class="bar"><b class="bk" onclick="back()">→</b><span>'+title+'</span></div>'}
+          function rowHtml(e,t){
+            var n=nextDate(e,t),badge="";
+            if(n){var d=daysUntil(n,t);badge='<span class="badge'+(d<=7?" soon":"")+'">'+whenText(d)+'</span>'}
+            var dt=mainText(e);
+            return '<div class="row" onclick="go(\'detail\','+e.id+')"><div class="av" style="background:'+COL[e.kind]+'">'+ICON[e.kind]+'</div><div class="mid"><b>'+esc(name(e))+'</b>'+(dt?'<small>'+dt+'</small>':'')+'</div>'+badge+'</div>';
+          }
+
+          /* ---------- navigation ---------- */
+          var cur=null,stack=[];
+          function go(n,a,replace){
+            if(cur&&!replace)stack.push(cur);
+            cur={name:n,arg:a};render();window.scrollTo(0,0);
+          }
+          function back(){if(stack.length){cur=stack.pop();render();window.scrollTo(0,0)}else go("home",null,true)}
+          function render(){
+            $("app").innerHTML=SCREENS[cur.name](cur.arg);
+            if(HOOKS[cur.name])HOOKS[cur.name](cur.arg);
+          }
+          var SCREENS={},HOOKS={};
+
+          SCREENS.splash=function(){
+            return '<div class="splash"><img src="logo.png" alt=""><h1>یادآور</h1><div class="dots"><i></i><i></i><i></i></div></div>';
+          };
+
+          SCREENS.home=function(){
+            var t=today(),up=null,upN=null;
+            E.forEach(function(e){var n=nextDate(e,t);if(n&&(!upN||cmp(n,upN)<0)){up=e;upN=n}});
+            var h='<div class="hdr"><img src="logo.png" alt=""><h1>یادآور</h1><p>همه مناسبت‌هات، یک‌جا</p></div>';
+            h+='<div class="card next">';
+            h+='<small>مناسبت بعدی</small>';
+            if(up){var d=daysUntil(upN,t);
+              h+='<div onclick="go(\'detail\','+up.id+')"><b>'+ICON[up.kind]+" "+esc(name(up))+'</b><span>'+whenText(d)+(d==0?" 🎉":"")+"  •  "+longDate(upN,prim(up)==1)+'</span></div>';
+            }else h+='<div style="margin-top:4px">هنوز مناسبتی ثبت نکردی. با دکمه «جدید» شروع کن.</div>';
+            h+='</div>';
+            h+='<div class="mx" style="margin-top:22px"><button class="btn f big" onclick="go(\'form\',null)">＋  جدید</button></div>';
+            h+='<div class="mx"><button class="btn big" onclick="go(\'occ\')">مناسبت‌ها</button></div>';
+            var soon=sortByNext(E,t).filter(function(e){var n=nextDate(e,t);return n&&daysUntil(n,t)<=30}).slice(0,6);
+            if(soon.length){h+='<div class="sec">در ۳۰ روز آینده</div><div class="list">'+soon.map(function(e){return rowHtml(e,t)}).join("")+'</div>'}
+            h+='<div class="row3"><button class="btn sm" onclick="exportPdf()">خروجی PDF</button><button class="btn sm" onclick="doBackup()">پشتیبان‌گیری</button><button class="btn sm" onclick="$(\'restoreFile\').click()">بازیابی بکاپ</button></div>';
+            return h;
+          };
+
+          SCREENS.occ=function(){
+            return bar("مناسبت‌ها")+'<div class="pad"><p style="color:var(--mut)">مناسبت‌ها رو چطور ببینیم؟</p>'+
+              '<button class="btn f big" onclick="go(\'all\')">تمام مناسبت‌ها</button><div style="height:12px"></div>'+
+              '<button class="btn big" onclick="go(\'months\',true)">بر اساس ماه</button></div>';
+          };
+
+          function allList(q){
+            var t=today();q=(q||"").trim().toLowerCase();
+            var items=sortByShamsi(E.filter(function(e){return !q||name(e).toLowerCase().indexOf(q)>=0||e.notes.toLowerCase().indexOf(q)>=0}),t);
+            if(!items.length)return '<div class="empty">'+(E.length?"موردی پیدا نشد.":"هنوز مناسبتی ثبت نشده.")+'</div>';
+            return items.map(function(e){return rowHtml(e,t)}).join("");
+          }
+          SCREENS.all=function(){
+            return bar("تمام مناسبت‌ها")+'<div class="pad"><input id="q" placeholder="جستجوی نام…" oninput="$(\'list\').innerHTML=allList(this.value)" style="margin-bottom:12px"><div id="list">'+allList("")+'</div></div>';
+          };
+
+          SCREENS.months=function(shamsi){
+            var t=today(),names=shamsi?SM:GM;
+            var h=bar("بر اساس ماه")+'<div class="pad"><div class="seg"><button class="btn sm'+(shamsi?" f":"")+'" onclick="go(\'months\',true,true)">شمسی</button><button class="btn sm'+(shamsi?"":" f")+'" onclick="go(\'months\',false,true)">میلادی</button></div><div class="grid3">';
+            for(var m=1;m<=12;m++){
+              var c=E.filter(function(e){return monthOf(e,t,shamsi)==m}).length;
+              h+='<div class="mc'+(c?"":" e")+'" onclick="go(\'mlist\',['+shamsi+','+m+'])"><b>'+names[m-1]+'</b><small>'+(c?fa(c)+" مناسبت":"—")+'</small></div>';
+            }
+            return h+'</div></div>';
+          };
+
+          SCREENS.mlist=function(a){
+            var shamsi=a[0],m=a[1],t=today();
+            var items=sortByNext(E.filter(function(e){return monthOf(e,t,shamsi)==m}),t);
+            return bar((shamsi?SM:GM)[m-1])+'<div class="pad">'+(items.length?items.map(function(e){return rowHtml(e,t)}).join(""):'<div class="empty">در این ماه مناسبتی ثبت نشده.</div>')+'</div>';
+          };
+
+          SCREENS.detail=function(id){
+            var e=get(id);if(!e)return bar("جزئیات")+'<div class="pad empty">پیدا نشد.</div>';
+            var t=today(),n=nextDate(e,t),f="";
+            function fld(l,v){f+='<div class="fld"><small>'+l+'</small><b>'+esc(v)+'</b></div>'}
+            var st=sText(e),gt=gText(e);
+            if(st)fld("تاریخ شمسی",st);
+            if(gt)fld("تاریخ میلادی",gt);
+            if(n){var d=daysUntil(n,t);
+              fld("مناسبت بعدی",longDate(n,prim(e)==1)+" — "+whenText(d)+(d==0?" 🎉":""));
+              var tu=turning(e,n);
+              if(tu&&tu>0){if(e.kind==0)fld("سن",fa(tu)+" ساله می‌شود");else if(e.kind==1)fld("سالگرد","سالگرد "+fa(tu)+"ام")}
+            }
+            if(e.notes.trim())fld("توضیحات",e.notes.trim());
+            return bar("جزئیات")+'<div class="pad"><div class="card dc"><div class="big" style="background:'+COL[e.kind]+'">'+ICON[e.kind]+'</div><h2>'+esc(name(e))+'</h2><span class="tag">'+KIND[e.kind]+'</span>'+f+'<div class="wm">یادآور</div></div>'+
+              '<div style="height:14px"></div><button class="btn f" onclick="shareCard('+e.id+')">اشتراک‌گذاری این صفحه</button>'+
+              '<div class="row2" style="margin-top:10px"><button class="btn" onclick="go(\'form\','+e.id+')">ویرایش</button><button class="btn" onclick="delEntry('+e.id+')">حذف</button></div></div>';
+          };
+          function delEntry(id){
+            var e=get(id);if(!e)return;
+            if(confirm("«"+name(e)+"» حذف بشه؟")){E=E.filter(function(x){return x.id!=id});save();toast("حذف شد");back()}
+          }
+
+          /* ---------- form ---------- */
+          var FS={};
+          SCREENS.form=function(id){
+            var chips="";for(var i=0;i<4;i++)chips+='<div class="chip" data-k="'+i+'" onclick="setKind('+i+')">'+ICON[i]+" "+KIND[i]+'</div>';
+            function d3(p){return '<div class="d3"><input id="'+p+'d" inputmode="numeric" maxlength="2" placeholder="روز"><input id="'+p+'m" inputmode="numeric" maxlength="2" placeholder="ماه"><input id="'+p+'y" inputmode="numeric" maxlength="4" placeholder="سال"></div>'}
+            return bar(id?"ویرایش مناسبت":"مناسبت جدید")+'<div class="pad">'+
+              '<label style="margin-top:0">نوع مناسبت</label><div class="chips">'+chips+'</div>'+
+              '<label>نام (یا عنوان مناسبت، مثلاً روز پدر)</label><input id="f_first" placeholder="نام">'+
+              '<label>نام خانوادگی</label><input id="f_last" placeholder="نام خانوادگی">'+
+              '<label>تاریخ شمسی</label>'+d3("s")+
+              '<label>تاریخ میلادی</label>'+d3("g")+
+              '<p class="hint">یکی از دو تاریخ رو وارد کن، دیگری خودکار پر می‌شود. سال اختیاریه.</p>'+
+              '<label>توضیحات</label><textarea id="f_notes" rows="3" placeholder="توضیحات (اختیاری)"></textarea>'+
+              '<div style="height:20px"></div><button class="btn f big" onclick="saveForm()">ذخیره</button></div>';
+          };
+          HOOKS.form=function(id){
+            var e=id?get(id):null;
+            FS={id:id||null,kind:e?e.kind:0,last:e?e.primary:1,autoS:false,autoG:false};
+            if(e){
+              $("f_first").value=e.first;$("f_last").value=e.last;$("f_notes").value=e.notes;
+              if(hasS(e)){$("sd").value=e.sd;$("sm").value=e.sm;if(e.sy>0)$("sy").value=e.sy}
+              if(hasG(e)){$("gd").value=e.gd;$("gm").value=e.gm;if(e.gy>0)$("gy").value=e.gy}
+            }
+            paintKinds();
+            ["sd","sm","sy"].forEach(function(k){$(k).addEventListener("input",function(){onEdit(true)})});
+            ["gd","gm","gy"].forEach(function(k){$(k).addEventListener("input",function(){onEdit(false)})});
+          };
+          function setKind(i){FS.kind=i;paintKinds()}
+          function paintKinds(){
+            var cs=document.querySelectorAll(".chip");
+            for(var i=0;i<cs.length;i++)cs[i].className="chip"+(i==FS.kind?" on":"");
+          }
+          function nv(id){return parseInt(en($(id).value),10)||0}
+          function onEdit(fromS){
+            FS.last=fromS?1:2;
+            if(fromS)FS.autoS=false;else FS.autoG=false;
+            var p=fromS?["sd","sm","sy"]:["gd","gm","gy"],q=fromS?["gd","gm","gy"]:["sd","sm","sy"];
+            var d=nv(p[0]),m=nv(p[1]),y=nv(p[2]);
+            var ok=y>=1000&&y<=9999&&m>=1&&m<=12&&d>=1&&d<=(fromS?jLen(y,m):gLen(y,m));
+            if(ok){
+              var r=fromS?toG(y,m,d):toJ(y,m,d);
+              $(q[0]).value=r[2];$(q[1]).value=r[1];$(q[2]).value=r[0];
+              if(fromS)FS.autoG=true;else FS.autoS=true;
+            }else{
+              var au=fromS?FS.autoG:FS.autoS;
+              if(au){q.forEach(function(k){$(k).value=""});if(fromS)FS.autoG=false;else FS.autoS=false}
+            }
+          }
+          function filled(ids){return ids.some(function(k){return $(k).value.trim()!==""})}
+          function saveForm(){
+            var sd=nv("sd"),sm=nv("sm"),sy=nv("sy"),gd=nv("gd"),gm=nv("gm"),gy=nv("gy");
+            var anyS=filled(["sd","sm","sy"]),anyG=filled(["gd","gm","gy"]);
+            var yS=sy==0||(sy>=1000&&sy<=3000),yG=gy==0||(gy>=1000&&gy<=9999);
+            var okS=sm>=1&&sm<=12&&sd>=1&&yS&&sd<=(sy>0?jLen(sy,sm):jMax(sm));
+            var okG=gm>=1&&gm<=12&&gd>=1&&yG&&gd<=(gy>0?gLen(gy,gm):gMax(gm));
+            if(anyS&&!okS)return toast("تاریخ شمسی درست نیست (سال ۴ رقمی)");
+            if(anyG&&!okG)return toast("تاریخ میلادی درست نیست (سال ۴ رقمی)");
+            if(!okS&&!okG)return toast("حداقل یک تاریخ (روز و ماه) وارد کن");
+            var primary=(FS.last==1&&okS)?1:(FS.last==2&&okG)?2:okS?1:2;
+            var old=FS.id?get(FS.id):null;
+            var entry={id:FS.id||Date.now(),kind:FS.kind,first:$("f_first").value.trim(),last:$("f_last").value.trim(),
+              sd:okS?sd:0,sm:okS?sm:0,sy:okS?sy:0,gd:okG?gd:0,gm:okG?gm:0,gy:okG?gy:0,primary:primary,
+              notes:$("f_notes").value.trim(),remind:old?old.remind:true};
+            var i=-1;for(var k=0;k<E.length;k++)if(E[k].id==entry.id)i=k;
+            if(i>=0)E[i]=entry;else E.push(entry);
+            save();toast("ذخیره شد ✅");
+            if(FS.id)back();else{stack=[];go("home",null,true)}
+          }
+
+          /* ---------- share / pdf / backup ---------- */
+          function shareFile(file,title){
+            var done=function(){return true};
+            try{
+              if(navigator.canShare&&navigator.canShare({files:[file]})){
+                return navigator.share({files:[file],title:title}).then(done,function(x){if(!(x&&x.name=="AbortError"))dl(file)});
+              }
+            }catch(x){}
+            dl(file);return Promise.resolve();
+          }
+          function dl(file){
+            var u=URL.createObjectURL(file),a=document.createElement("a");
+            a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+            setTimeout(function(){URL.revokeObjectURL(u)},5000);
+          }
+          function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+          function shareCard(id){
+            var e=get(id);if(!e)return;
+            var t=today(),n=nextDate(e,t),fields=[];
+            var st=sText(e),gt=gText(e);
+            if(st)fields.push(["تاریخ شمسی",st]);
+            if(gt)fields.push(["تاریخ میلادی",gt]);
+            if(n){var d=daysUntil(n,t);
+              fields.push(["مناسبت بعدی",longDate(n,prim(e)==1)+" — "+whenText(d)+(d==0?" 🎉":"")]);
+              var tu=turning(e,n);
+              if(tu&&tu>0){if(e.kind==0)fields.push(["سن",fa(tu)+" ساله می‌شود"]);else if(e.kind==1)fields.push(["سالگرد","سالگرد "+fa(tu)+"ام"])}
+            }
+            if(e.notes.trim())fields.push(["توضیحات",e.notes.trim()]);
+            var F=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load("700 40px Vazir"),document.fonts.load("400 30px Vazir")]):Promise.resolve();
+            F.catch(function(){}).then(function(){
+              var W=1080,P=56,IW=W-2*P-2*44;
+              var c=document.createElement("canvas"),x=c.getContext("2d");
+              function wrap(text,font,maxW){
+                x.font=font;var out=[];
+                text.split("\n").forEach(function(par){
+                  var words=par.split(/\s+/),cur="";
+                  words.forEach(function(w){var tt=cur?cur+" "+w:w;if(x.measureText(tt).width>maxW&&cur){out.push(cur);cur=w}else cur=tt});
+                  out.push(cur);
+                });
+                return out;
+              }
+              var lay=fields.map(function(f){var lines=wrap(f[1],"700 42px Vazir, sans-serif",IW-56);return {l:f[0],lines:lines,h:36+lines.length*58+34}});
+              var top=420,H=top+lay.reduce(function(s,f){return s+f.h+20},0)+120;
+              c.width=W;c.height=H+2*P;
+              x.fillStyle="#FFF1E8";x.fillRect(0,0,W,H+2*P);
+              rr(x,P,P,W-2*P,H,56);x.fillStyle="#fff";x.fill();x.lineWidth=3;x.strokeStyle="#FFD9C2";x.stroke();
+              var cx=W/2;
+              x.beginPath();x.arc(cx,P+120,84,0,7);x.fillStyle=COL[e.kind];x.fill();
+              x.font="84px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";x.fillText(ICON[e.kind],cx,P+126);
+              x.direction="rtl";x.textBaseline="alphabetic";
+              x.font="700 64px Vazir, sans-serif";x.fillStyle="#4A2B1A";x.textAlign="center";x.fillText(name(e),cx,P+290);
+              x.font="700 34px Vazir, sans-serif";var tw=x.measureText(KIND[e.kind]).width+64;
+              rr(x,cx-tw/2,P+318,tw,58,29);x.fillStyle="#FFF1E8";x.fill();
+              x.fillStyle="#E8590C";x.fillText(KIND[e.kind],cx,P+360);
+              var y=P+top-10;
+              lay.forEach(function(f){
+                rr(x,P+44,y,W-2*P-88,f.h,34);x.fillStyle="#FFF1E8";x.fill();
+                x.textAlign="right";x.font="400 30px Vazir, sans-serif";x.fillStyle="#9A7B68";x.fillText(f.l,W-P-44-28,y+50);
+                x.font="700 42px Vazir, sans-serif";x.fillStyle="#4A2B1A";
+                f.lines.forEach(function(ln,i){x.fillText(ln,W-P-44-28,y+50+58*(i+1))});
+                y+=f.h+20;
+              });
+              x.textAlign="center";x.font="700 32px Vazir, sans-serif";x.fillStyle="#FFB38A";x.fillText("یادآور",cx,H+P-40);
+              c.toBlob(function(b){
+                if(!b)return toast("ارسال انجام نشد");
+                shareFile(new File([b],"yadavar.png",{type:"image/png"}),"یادآور");
+              },"image/png");
+            });
+          }
+          function exportPdf(){
+            if(!E.length)return toast("هنوز مناسبتی ثبت نشده");
+            var t=today(),list=sortByShamsi(E,t);
+            $("print").innerHTML='<h2>یادآور — فهرست مناسبت‌ها</h2><p>'+longDate(t,true)+' | '+longDate(t,false)+'</p><table><thead><tr><th>ردیف</th><th>نام</th><th>نوع</th><th>تاریخ شمسی</th><th>تاریخ میلادی</th></tr></thead><tbody>'+
+              list.map(function(e,i){return '<tr><td>'+fa(i+1)+'</td><td>'+esc(name(e))+'</td><td>'+KIND[e.kind]+'</td><td>'+(sText(e)||"—")+'</td><td>'+(gText(e)||"—")+'</td></tr>'}).join("")+'</tbody></table>';
+            setTimeout(function(){window.print()},80);
+          }
+          function backupText(){return JSON.stringify({app:"yadavar",version:1,entries:E},null,2)}
+          function doBackup(){
+            if(!E.length)return toast("هنوز مناسبتی برای پشتیبان‌گیری نیست");
+            var d=new Date(),p=function(n){return (n<10?"0":"")+n};
+            var fn="yadavar-backup-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json";
+            shareFile(new File([backupText()],fn,{type:"application/json"}),"پشتیبان‌گیری");
+          }
+          function restoreText(text){
+            var o=JSON.parse(text.trim());
+            var arr=Array.isArray(o)?o:o.entries;
+            var map={};E.forEach(function(e){map[e.id]=e});
+            arr.map(norm).forEach(function(e){map[e.id]=e});
+            E=Object.keys(map).map(function(k){return map[k]});
+            save();return arr.length;
+          }
+
+          /* ---------- start ---------- */
+          document.addEventListener("DOMContentLoaded",function(){
+            $("restoreFile").addEventListener("change",function(ev){
+              var f=ev.target.files[0];if(!f)return;
+              f.text().then(function(tx){
+                try{var n=restoreText(tx);toast(fa(n)+" مناسبت بازیابی شد ✅");stack=[];go("home",null,true)}
+                catch(x){toast("فایل بکاپ معتبر نیست")}
+              });
+              ev.target.value="";
+            });
+            go("splash",null,true);
+            setTimeout(function(){if(cur&&cur.name=="splash")go("home",null,true)},2900);
+            if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+          });
+          </script>
+          </body>
+          </html>
+          EOF
+          cat > 'site/sw.js' <<'EOF'
+          var V = "yadavar-v1";
+          var FILES = ["./", "index.html", "manifest.webmanifest", "logo.png", "icon-180.png", "icon-512.png",
+            "fonts/Vazirmatn-Regular.ttf", "fonts/Vazirmatn-Bold.ttf"];
+          self.addEventListener("install", function (e) {
+            e.waitUntil(caches.open(V).then(function (c) {
+              return Promise.all(FILES.map(function (f) { return c.add(f).catch(function () {}); });
+            }).then(function () { return self.skipWaiting(); }));
+          });
+          self.addEventListener("activate", function (e) {
+            e.waitUntil(caches.keys().then(function (ks) {
+              return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); }));
+            }).then(function () { return self.clients.claim(); }));
+          });
+          self.addEventListener("fetch", function (e) {
+            if (e.request.method !== "GET") return;
+            e.respondWith(fetch(e.request).then(function (r) {
+              var cp = r.clone();
+              caches.open(V).then(function (c) { c.put(e.request, cp); });
+              return r;
+            }).catch(function () {
+              return caches.match(e.request).then(function (m) { return m || caches.match("index.html"); });
+            }));
+          });
+          EOF
+          cat > 'site/manifest.webmanifest' <<'EOF'
+          {
+            "name": "یادآور",
+            "short_name": "یادآور",
+            "lang": "fa",
+            "dir": "rtl",
+            "start_url": "./",
+            "scope": "./",
+            "display": "standalone",
+            "background_color": "#FFF1E8",
+            "theme_color": "#FF7A1A",
+            "icons": [
+              {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+            ]
+          }
+          EOF
+          cat > 'tools/make_web_icons.py' <<'EOF'
+          import sys, os
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+          FONT = sys.argv[1]
+          RES = sys.argv[2]
+          os.makedirs(RES, exist_ok=True)
+
+          TOP = (255, 112, 20)      # orange
+          BOTTOM = (255, 170, 120)  # peach
+          PEACH = (255, 214, 184)
+          WHITE = (255, 255, 255, 255)
+
+          # The word is stored already shaped (joined letter forms) in visual left-to-right order,
+          # and drawn with the BASIC layout engine, so the result does not depend on libraqm.
+          WORD = "\ufead\ufeed\ufe81\ufea9\ufe8e\ufbfe"
+
+          def font_at(size):
+              return ImageFont.truetype(FONT, int(size), layout_engine=ImageFont.Layout.BASIC)
+
+          def art_raw():
+              """Big transparent layer with white bell + peach badge + the app name."""
+              S = 432
+              K = 4
+              W = S * K
+              im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+              d = ImageDraw.Draw(im)
+              cx = W // 2
+              u = W / 432.0              # unit: 1 px of a 432 canvas
+
+              # --- bell ---
+              top = 96 * u
+              r = 44 * u                 # dome radius
+              cy = top + 18 * u + r
+              d.ellipse([cx - 7 * u, top - 4 * u, cx + 7 * u, top + 14 * u], fill=WHITE)         # knob
+              d.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=WHITE)                   # dome (top half)
+              body_bottom = cy + 58 * u
+              d.polygon([(cx - r, cy), (cx + r, cy), (cx + 66 * u, body_bottom), (cx - 66 * u, body_bottom)], fill=WHITE)
+              d.rounded_rectangle([cx - 76 * u, body_bottom - 4 * u, cx + 76 * u, body_bottom + 14 * u], radius=9 * u, fill=WHITE)
+              d.ellipse([cx - 15 * u, body_bottom + 12 * u, cx + 15 * u, body_bottom + 42 * u], fill=WHITE)  # clapper
+              # peach badge
+              bx, by, br = cx + 52 * u, top + 26 * u, 24 * u
+              d.ellipse([bx - br - 6 * u, by - br - 6 * u, bx + br + 6 * u, by + br + 6 * u], fill=(255, 112, 20, 255))
+              d.ellipse([bx - br, by - br, bx + br, by + br], fill=PEACH + (255,))
+
+              # --- text ---
+              txt = WORD
+              size = 120 * u
+              f = font_at(size)
+              while f.getlength(txt) > 236 * u:
+                  size *= 0.95
+                  f = font_at(size)
+              tw = f.getlength(txt)
+              ty = body_bottom + 56 * u
+              shadow = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+              ImageDraw.Draw(shadow).text((cx - tw / 2, ty + 6 * u), txt, font=f, fill=(190, 60, 0, 120))
+              shadow = shadow.filter(ImageFilter.GaussianBlur(5 * u))
+              im = Image.alpha_composite(im, shadow)
+              ImageDraw.Draw(im).text((cx - tw / 2, ty), txt, font=f, fill=WHITE)
+              return im
+
+          def art(S, frac):
+              raw = art_raw()
+              box = raw.getbbox()
+              raw = raw.crop(box)
+              w, h = raw.size
+              k = (S * frac) / max(w, h)
+              raw = raw.resize((max(1, int(w * k)), max(1, int(h * k))), Image.LANCZOS)
+              out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+              out.paste(raw, ((S - raw.size[0]) // 2, (S - raw.size[1]) // 2), raw)
+              return out
+
+          def gradient(S):
+              g = Image.new("RGBA", (S, S))
+              px = g.load()
+              for y in range(S):
+                  t = y / (S - 1)
+                  c = tuple(int(TOP[i] + (BOTTOM[i] - TOP[i]) * t) for i in range(3)) + (255,)
+                  for x in range(S):
+                      px[x, y] = c
+              return g
+
+          # apple-touch-icon / manifest icons: full-bleed square (iOS rounds the corners itself)
+          def square(S):
+              return Image.alpha_composite(gradient(S), art(S, 0.62)).convert("RGB")
+
+          square(180).save(os.path.join(RES, "icon-180.png"))
+          square(512).save(os.path.join(RES, "icon-512.png"))
+
+          # logo used inside the page (rounded square)
+          S = 512
+          logo = Image.alpha_composite(gradient(S), art(S, 0.62))
+          mask = Image.new("L", (S, S), 0)
+          ImageDraw.Draw(mask).rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.24), fill=255)
+          logo.putalpha(mask)
+          logo.save(os.path.join(RES, "logo.png"))
+          print("web icons done")
+          EOF
+
+      - name: Fonts and icons
+        run: |
+          for w in Regular Bold; do
+            curl -fsSL --retry 3 -o "site/fonts/Vazirmatn-$w.ttf" "https://raw.githubusercontent.com/rastikerdar/vazirmatn/master/fonts/ttf/Vazirmatn-$w.ttf" || curl -fsSL --retry 3 -o "site/fonts/Vazirmatn-$w.ttf" "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn/fonts/ttf/Vazirmatn-$w.ttf"
+          done
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet pillow
+          /tmp/venv/bin/python tools/make_web_icons.py site/fonts/Vazirmatn-Bold.ttf site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
